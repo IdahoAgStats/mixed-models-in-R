@@ -18,7 +18,7 @@ jobs:
       - name: install linux dependencies
         run: |
           sudo apt-get update 
-          sudo apt-get install --fix-missing -y --no-install-recommends build-essential cmake pandoc libcurl4-openssl-dev libfontconfig1-dev  
+          sudo apt-get install --fix-missing -y --no-install-recommends build-essential cmake pandoc libcurl4-openssl-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev
     
       - name: set up R
         uses: r-lib/actions/setup-r@v2 
@@ -36,9 +36,9 @@ jobs:
       - name: clear renv cache
         run: sudo rm -rf ~/.cache/R/renv
         
-      - name: manual installtion of 'rlang'
-        run: | 
-           R -e "install.packages(c('kableExtra', 'svglite', 'textshaping'), repos='http://cran.us.r-project.org')"
+      # - name: manual installtion of 'rlang'
+      #   run: | 
+      #      R -e "install.packages(c('kableExtra', 'svglite', 'textshaping'), repos='http://cran.us.r-project.org')"
 
       
       - name: set up renv
