@@ -33,12 +33,13 @@ jobs:
           export GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}"
           quarto install tinytex
       
-      #- name: manual installtion of 'rlang'
-       # run: |
-        #   R -e "install.packages('rlang', repos='http://cran.us.r-project.org')"
-      # 
       - name: clear renv cache
         run: sudo rm -rf ~/.cache/R/renv
+        
+      - name: manual installtion of 'rlang'
+        run: | 
+           R -e "install.packages(c("kableExtra", "svglite", "textshaping"), repos='http://cran.us.r-project.org')"
+
       
       - name: set up renv
         uses: r-lib/actions/setup-renv@v2
