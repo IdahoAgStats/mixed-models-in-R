@@ -372,6 +372,9 @@ window.Quarto = {
   <li><a href="#step-2-identify-the-data-generating-process-model-specification" id="toc-step-2-identify-the-data-generating-process-model-specification" class="nav-link" data-scroll-target="#step-2-identify-the-data-generating-process-model-specification"><span class="header-section-number">4.1</span> Step 2: Identify the Data Generating Process – Model Specification</a>
   <ul class="collapse">
   <li><a href="#step-3-conduct-data-integrity-checks" id="toc-step-3-conduct-data-integrity-checks" class="nav-link" data-scroll-target="#step-3-conduct-data-integrity-checks"><span class="header-section-number">4.1.1</span> Step 3: Conduct data integrity checks</a></li>
+  <li><a href="#step-4-fit-the-model" id="toc-step-4-fit-the-model" class="nav-link" data-scroll-target="#step-4-fit-the-model"><span class="header-section-number">4.1.2</span> Step 4: Fit the Model</a></li>
+  <li><a href="#step-5-check-model-assumptions" id="toc-step-5-check-model-assumptions" class="nav-link" data-scroll-target="#step-5-check-model-assumptions"><span class="header-section-number">4.1.3</span> Step 5: Check Model Assumptions</a></li>
+  <li><a href="#step-6-conduct-inference" id="toc-step-6-conduct-inference" class="nav-link" data-scroll-target="#step-6-conduct-inference"><span class="header-section-number">4.1.4</span> Step 6: Conduct inference</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/IdahoAgStats/mixed-models-in-R/blob/main/chapters/model-flow.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/IdahoAgStats/mixed-models-in-R/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -497,7 +500,7 @@ Note
 <li><p>Create a “plot plan” of the units that received what treatments and in what arrangement. Agricultural field plot maps are the general framework to use. While these represent relative physical locations of where each treatment was applied, the basic concept can be extended to other circumstances. Which animals in a dairy received a nutritional supplement, how were these animals grouped and how was the nutritional administered? If you are</p></li>
 <li><p>Create an ANOVA shell of the sources of variation impacting the dependent variables. The first step is to fill out the Design structure. Start by describing the hierarchical structure of the data aside from the Treatment structure. Second, fill out Treatment structure, making sure that each Treatment factor is located in a row immediately above its own experimental unit. Last, create the Combined section of the ANOVA shell, where Design and Treatment structure come together. Note that you should not be weaving back and forth between the Treatment and Design structures. There is an example below.</p></li>
 </ol>
-<section id="example" class="level4" data-number="4.1.0.1">
+<section id="example" class="level4 page-columns page-full" data-number="4.1.0.1">
 <h4 data-number="4.1.0.1" class="anchored" data-anchor-id="example"><span class="header-section-number">4.1.0.1</span> Example</h4>
 <p>For the example experiment described above, the data generating process includes:</p>
 <p><strong>Treatments</strong></p>
@@ -513,54 +516,6 @@ Note
 <li>sub-block (3 levels at each location, 12 total), randomization unit for cover cropping</li>
 </ul>
 <p>In this example, the observational unit is a field plot. The experimental unit varies based on what is being assessed in the model. Here are graphs showing this:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># for troubleshooting</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| eval: false</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#| message: false</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4); <span class="fu">library</span>(lmerTest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Loading required package: Matrix</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Attaching package: 'lmerTest'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following object is masked from 'package:lme4':
-
-    lmer</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following object is masked from 'package:stats':
-
-    step</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># m0 &lt;- lm(yvar ~ cover_crop*termination + location/termination + block/cover_crop,</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#            data = dataf)</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># </span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># anova(m0)</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lmer</span>(yvar <span class="sc">~</span> cover_crop<span class="sc">*</span>termination <span class="sc">+</span> </span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>             (<span class="dv">1</span><span class="sc">|</span>location<span class="sc">/</span>termination) <span class="sc">+</span> <span class="co"># nesting structure</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>            <span class="co"># (1|block:termination) + # effects already accounted for with block and termination</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>             (<span class="dv">1</span><span class="sc">|</span>block<span class="sc">/</span>cover_crop), <span class="co"># row and column effects </span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>           <span class="co"># (1|location/sublock/(cover_crop:termination)) residual</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">data =</span> dataf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>boundary (singular) fit: see help('isSingular')</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m1, <span class="at">ddf =</span> <span class="st">"Kenward-Roger"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Type III Analysis of Variance Table with Kenward-Roger's method
-                       Sum Sq Mean Sq NumDF DenDF F value Pr(&gt;F)
-cover_crop             27.123  13.561     2    22  0.6962 0.5091
-termination             0.752   0.752     1     3  0.0386 0.8568
-cover_crop:termination 80.621  40.310     2    30  2.0693 0.1439</code></pre>
-</div>
-</div>
 <p><strong>ANOVA Shell for the Data-Generating Process</strong></p>
 <p><strong>Key Points</strong></p>
 <ul>
@@ -615,7 +570,7 @@ df
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Location</td>
-<td style="text-align: left;">4-1=3</td>
+<td style="text-align: left;">4-1</td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Location</td>
@@ -625,13 +580,13 @@ df
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Termination Date</td>
-<td style="text-align: left;">2-1=1</td>
+<td style="text-align: left;">2-1</td>
 <td style="text-align: left;">Termination Date</td>
 <td style="text-align: left;">1</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Column(Location)²</td>
-<td style="text-align: left;">(2-1)*4=4</td>
+<td style="text-align: left;">(2-1)*4</td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Location x TD</td>
@@ -639,7 +594,7 @@ df
 </tr>
 <tr class="even">
 <td style="text-align: left;">Block(Location)</td>
-<td style="text-align: left;">(3-1)*4=8</td>
+<td style="text-align: left;">(3-1)*4</td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Block(Location)</td>
@@ -649,13 +604,13 @@ df
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Cover Crop</td>
-<td style="text-align: left;">3-1=2</td>
+<td style="text-align: left;">3-1</td>
 <td style="text-align: left;">Cover Crop</td>
 <td style="text-align: left;">2</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">(Row(Block(Location))³</td>
-<td style="text-align: left;">(3-1)*3*4=24</td>
+<td style="text-align: left;">(3-1)*3*4</td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Block(Location) x CC</td>
@@ -665,13 +620,13 @@ df
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">TD x CC¹</td>
-<td style="text-align: left;">(2-1)(3-1)=2</td>
+<td style="text-align: left;">(2-1)(3-1)</td>
 <td style="text-align: left;">TD x CC</td>
 <td style="text-align: left;">2</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Plot(Row(Block(Location)))u2074</td>
-<td style="text-align: left;">((2-1)*3*3*4)-4=32</td>
+<td style="text-align: left;">Plot(Row(Block(Location)))⁴</td>
+<td style="text-align: left;">((2-1)*3*3*4)-4</td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Block(Location) x CC x TD</td>
@@ -679,7 +634,7 @@ df
 </tr>
 <tr class="odd">
 <td style="text-align: left; font-weight: bold;">Total</td>
-<td style="text-align: left; font-weight: bold;">(2*3*3*4) - 1 = 71</td>
+<td style="text-align: left; font-weight: bold;">(2*3*3*4)-1</td>
 <td style="text-align: left; font-weight: bold;"></td>
 <td style="text-align: left; font-weight: bold;"></td>
 <td style="text-align: left; font-weight: bold;"></td>
@@ -693,7 +648,6 @@ df
 <em><span class="math inline">\(^2\)</span>Effect of termination date within location.</em><br>
 <em><span class="math inline">\(^3\)</span>Cover Crop-within-block effects after accounting for cover crop effects.</em><br>
 <em><span class="math inline">\(^4\)</span>Unit-within-block effects after accounting for all treatment effects.</em></p>
-<p>:::</p>
 <p>Creating an ANOVA shell is challenging, and providing a full tutorial on how to do this is beyond the scope of these tutorial. However, there are some useful examples of this process provided in Bello and Renter <span class="citation" data-cites="bello2016">(<a href="../references.html#ref-bello2016" role="doc-biblioref">2016</a>)</span> and Bello et al <span class="citation" data-cites="bello2018">(<a href="../references.html#ref-bello2018" role="doc-biblioref">2018</a>)</span>.</p>
 <ol start="7" class="example" type="1">
 <li>Specify the linear predictor in a statistical model such that each row in the Combined section of the ANOVA shell represents a term in the model. Each row originated from the Treatment structure section of the ANOVA shell is to be specified as a fixed effect term in the linear predictor. Each row originated from the Design structure of the ANOVA shell is to be specified as a random effect in the linear predictor. Write down the <em>statistical model</em> (not the software code) that reflects the data generation process.</li>
@@ -701,10 +655,16 @@ df
 <p><span class="math display">\[ y_{ijkl} = \mu +s_i + \alpha_j + (s\alpha)_{ij} + b_{k(i)} + \beta_l + (b\beta)_{ikl} + (\alpha\beta)_{jl} + \epsilon_{ijkl}\]</span> Where <span class="math inline">\(s_i\)</span> is the effect of location, <span class="math inline">\(\alpha_j\)</span> is the effect of termination date, <span class="math inline">\(b_{k(i)}\)</span> is block nested within location, <span class="math inline">\(\beta_l\)</span> is cover crop9p, <span class="math inline">\(\epsilon_{ijkl}\)</span> is the overall model residual and all other terms reflect interactions between variables.</p>
 <p>The random variables are distributed as thus:</p>
 <p><strong>Location:</strong> $ s_i (0, ^2_s) $</p>
-<p><strong>Column within a location:</strong> $ (s)<em>{ij} (0, ^2</em>{s}) $ <em>Note that this confounded with termination date within a location.</em></p>
-<p><strong>Block within a location:</strong> $ b_{k(i)} (0, ^2_b) $</p>
-<p><strong>Row within block within location:</strong> $ (b)<em>{ikl} (0, ^2</em>{s}) $ <em>Note that this confounded with cover crop within block within location:.</em></p>
-<p><strong>Plot:</strong> $ (0, ^2_e) $</p>
+<p><strong>Column within a location:</strong> <span class="math inline">\((s\alpha)_{ij} \sim  \mathcal{N}(0, \sigma^2_{s\alpha})\)</span></p>
+
+<div class="no-row-height column-margin column-container"><div class="">
+<p>Note that this confounded with termination date within a location.</p>
+</div></div><p><strong>Block within a location:</strong> $ b_{k(i)} (0, ^2_b) $</p>
+<p><strong>Row within block within location:</strong> <span class="math inline">\((b\beta)_{ikl} \sim  \mathcal{N}(0, \sigma^2_{s\beta})\)</span></p>
+
+<div class="no-row-height column-margin column-container"><div class="">
+<p>Note that this confounded with cover crop within block within location:.</p>
+</div></div><p><strong>Plot:</strong> $ (0, ^2_e) $</p>
 </section>
 <section id="step-3-conduct-data-integrity-checks" class="level3 page-columns page-full" data-number="4.1.1">
 <h3 data-number="4.1.1" class="anchored" data-anchor-id="step-3-conduct-data-integrity-checks"><span class="header-section-number">4.1.1</span> Step 3: Conduct data integrity checks</h3>
@@ -727,14 +687,14 @@ Warning
 </div>
 <p>We can use the command <code>str()</code> in R to look at the class of each variable in the data set.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(dataset)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(dataset)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This command prints the data class of each variable present in the data set and a few example values for each variable.</p>
 <p>The code below shows the conversion of variables from numeric to factor class and from character to numeric class.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dataset<span class="sc">$</span>subblock <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(dataset<span class="sc">$</span>subblock)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>dataset<span class="sc">$</span>location <span class="ot">&lt;-</span> <span class="fu">as.character</span>(dataset<span class="sc">$</span>location)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>dataset<span class="sc">$</span>y_var <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(dataset<span class="sc">$</span>y_var)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dataset<span class="sc">$</span>subblock <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(dataset<span class="sc">$</span>subblock)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>dataset<span class="sc">$</span>location <span class="ot">&lt;-</span> <span class="fu">as.character</span>(dataset<span class="sc">$</span>location)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>dataset<span class="sc">$</span>y_var <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(dataset<span class="sc">$</span>y_var)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Note that if your response variable did not import as numeric automatically, this is an indicator that there may be problems with the observations that need attention.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -751,16 +711,14 @@ Warning
 </div>
 </div>
 </section>
-<section id="inspect-the-independent-variables" class="level4 page-columns page-full" data-number="4.1.1.2">
-<h4 data-number="4.1.1.2" class="anchored"><span class="header-section-number">4.1.1.2</span> Inspect the independent variables</h4>
+<section id="inspect-the-independent-variables" class="level4" data-number="4.1.1.2">
+<h4 data-number="4.1.1.2" class="anchored" data-anchor-id="inspect-the-independent-variables"><span class="header-section-number">4.1.1.2</span> Inspect the independent variables</h4>
 <p>Running a cross-tabulation across treatments and replications is generally sufficient to ensure the expected levels of these factors are present in the data and there are no misspellings, case differences or unintended white space creating the appearance of additional treatment levels.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dataset<span class="sc">$</span>cover_crop, dataset<span class="sc">$</span>subblock, dataset<span class="sc">$</span>location)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dataset<span class="sc">$</span>location, dataset<span class="sc">$</span>termindation_date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dataset<span class="sc">$</span>cover_crop, dataset<span class="sc">$</span>subblock, dataset<span class="sc">$</span>location)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dataset<span class="sc">$</span>location, dataset<span class="sc">$</span>termindation_date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The output from this code will give us the number of observations in each replication for a given treatment. It’s helpful to check: (1) all the expected levels of categorical data are present and no additional levels are present (e.g., “high”, “High” or “High”); (2) the number of observations per treatment combination are as expected; and (3) what the balance of treatments is. Are they perfectly balanced? Slightly unbalanced? Very unbalanced? Is one treatment combination missing altogether? Depending on the context, these are resolvable issues. The main goal is to verify what the data looks like after import compared to your personal understanding of the data.</p>
-
-<div class="no-row-height column-margin column-container"><div class="">
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -774,18 +732,11 @@ Note
 <p>When using linear mixed models, it is also important that we identify the distributions of the dependent and random variables, and identify a suitable link function for the dependent variable and its distribution. For this tutorial, all dependent variables and random effects are assumed to be normally distributed and hence use the identity link function, that is, specifying no transformation. As noted earlier, the scope of this tutorial is only for Gaussian-distributed variables.</p>
 </div>
 </div>
-</div></div><div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Check the extent of missing data
-</div>
-</div>
-<div class="callout-body-container callout-body">
+</section>
+<section id="check-the-extent-of-missing-data" class="level4" data-number="4.1.1.3">
+<h4 data-number="4.1.1.3" class="anchored" data-anchor-id="check-the-extent-of-missing-data"><span class="header-section-number">4.1.1.3</span> Check the extent of missing data</h4>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(dataset))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(dataset))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This will give you the number of missing values in each variable. Missing data are a normal part of experiments and in most cases, are not a problem. However, if there is more missingness than expected, it is good to check that the data are correctly entered and that nothing went wrong during data import.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -801,36 +752,38 @@ Note
 <p>We occasionally see researchers substitute missing data with zeros. This is not recommended unless there is a clear justification for this choice. If in the course of an agronomic trial, one plot that had been seeded for some crop failed to produce any crop at all due to field conditions (e.g.&nbsp;drought, disease), it is reasonable to assign a zero to that plot for a variable we expected to measure such as total biomass. However, if due to some error or choice made, a plot was not seeded with a crop and hence produced no crop during the field season, assigning a zero is not an accurate description of what occurred (again, assuming we are measuring a crop-related variable such as biomass). Likewise, it is not appropriate to treat true zeros as missing. Sometimes highly unusual conditions can occur, for example, local deer consume the entirety of a field plot (this happened in North Idaho!). In these unusual instances, it is up to the researcher to decide if these conditions reflect a common reality they want incorporated into the final estimates (assign the plot as “zero” or the closest appropriate value), or exclude that observation (i.e.&nbsp;set the data for that plot as missing).</p>
 </div>
 </div>
-<section id="inspect-the-dependent-variable-and-all-other-continuous-variables" class="level4" data-number="4.1.1.3">
-<h4 data-number="4.1.1.3" class="anchored" data-anchor-id="inspect-the-dependent-variable-and-all-other-continuous-variables"><span class="header-section-number">4.1.1.3</span> Inspect the dependent variable and all other continuous variables</h4>
+</section>
+<section id="inspect-the-dependent-variable-and-all-other-continuous-variables" class="level4" data-number="4.1.1.4">
+<h4 data-number="4.1.1.4" class="anchored" data-anchor-id="inspect-the-dependent-variable-and-all-other-continuous-variables"><span class="header-section-number">4.1.1.4</span> Inspect the dependent variable and all other continuous variables</h4>
 <p>Check the dependent variable and all continuous variables (i.e.&nbsp;covariates) to ensure their distributions are following expectations. A histogram is often sufficient to accomplish this. The goal of this step is to verify the distribution of the variable and to make sure there are no unexpected anomalies in the data such as odd binning of data, right or left skewness, or any implausible observations (high or low). This is intended to be a quick check, so there is no need to spend time producing pretty plots.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(data<span class="sc">$</span>soil_organic_matter)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(data<span class="sc">$</span>soil_organic_matter)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Data are not expected to be normally distributed at this point, so don’t bother running any normality tests like the Shapiro-Wilk test. This histogram is a check to ensure that the data are entered correctly and are within a valid range of values. Evaluating this requires a mixture of domain knowledge and statistical training. Over time, as you look at these plots regularly, you will develop a sense of what your data should look like at this stage.</p>
 </section>
-<section id="next-steps" class="level4" data-number="4.1.1.4">
-<h4 data-number="4.1.1.4" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">4.1.1.4</span> Next Steps</h4>
+<section id="next-steps" class="level4" data-number="4.1.1.5">
+<h4 data-number="4.1.1.5" class="anchored" data-anchor-id="next-steps"><span class="header-section-number">4.1.1.5</span> Next Steps</h4>
 <p>The purpose of these checks is to help find any data errors that ought to be fixed prior to model fitting. These checks are designed to be done quickly and should be conducted for <strong><em>every analysis</em></strong> if you have not previously inspected your data as thus. We do this before every analysis and often discover surprising things! It is best to discover these things early, since they are likely to impact the final analysis.</p>
 <p>If you do identify issues, check your data and correct them as necessary. Once a data set passes these checks, we can move to next step: model fitting.</p>
 </section>
-<section id="step-4-fit-the-model" class="level3" data-number="4.1.2">
+</section>
+<section id="step-4-fit-the-model" class="level3 page-columns page-full" data-number="4.1.2">
 <h3 data-number="4.1.2" class="anchored" data-anchor-id="step-4-fit-the-model"><span class="header-section-number">4.1.2</span> Step 4: Fit the Model</h3>
 <section id="notes-on-formula-syntax-and-expectations" class="level4" data-number="4.1.2.1">
 <h4 data-number="4.1.2.1" class="anchored" data-anchor-id="notes-on-formula-syntax-and-expectations"><span class="header-section-number">4.1.2.1</span> Notes on formula syntax and expectations</h4>
 <p>In this guide, we use ‘lme4’ and ‘nlme’ packages to fit linear mixed models. These packages have overlapping functionality and follow a similar framework and syntax. The general framework for <code>lmer()</code> and <code>lme()</code> models is to specify the response variable, fixed factors, and random factors and follow the <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/formula.html" class="external" target="_blank">R generic function</a> for <code>formula()</code>. For this demonstration, let’s assume the dependent variable is ‘yvar’; ‘termination_date’, ‘cover_cropping’ and their interactions are fixed effects. The random effects are location, location-by-termination date, block (across locations, totaling 12), and the block-by-cover crop interaction.</p>
 </section>
-<section id="example-1" class="level4" data-number="4.1.2.2">
+<section id="example-1" class="level4 page-columns page-full" data-number="4.1.2.2">
 <h4 data-number="4.1.2.2" class="anchored" data-anchor-id="example-1"><span class="header-section-number">4.1.2.2</span> Example</h4>
 <p>The code below shows the R syntax for this model:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>model_lmer <span class="ot">&lt;-</span> <span class="fu">lmer</span>(yvar <span class="sc">~</span> termination <span class="sc">*</span> cover_crop <span class="sc">+</span> </span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                  (<span class="dv">1</span><span class="sc">|</span>location<span class="sc">/</span>termination) <span class="sc">+</span> </span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                  (<span class="dv">1</span><span class="sc">|</span>block<span class="sc">/</span>cover_crop), </span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> dataset)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>model_lmer <span class="ot">&lt;-</span> <span class="fu">lmer</span>(yvar <span class="sc">~</span> termination <span class="sc">*</span> cover_crop <span class="sc">+</span> </span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                  (<span class="dv">1</span><span class="sc">|</span>location<span class="sc">/</span>termination) <span class="sc">+</span> </span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                  (<span class="dv">1</span><span class="sc">|</span>block<span class="sc">/</span>cover_crop), </span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> dataset)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The parentheses are used to indicate a random effect, and this particular notation <code>(1|block)</code> indicates that a ‘random intercept’ model is being fit <a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, while the <code>/</code> notations indicates nesting, e.g.&nbsp;<code>block/cover_crop</code> indicates that cover crop is nested in block.</p>
-<p>Because this model has crossed random effects, ‘nlme’ is not an ideal package for fitting this.</p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;Please refer to <a href="../chapters/background.html"><strong>Chapter 3</strong></a></p></div></div><p>Because this model has crossed random effects, ‘nlme’ is not an ideal package for fitting this.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -848,7 +801,7 @@ Note
 </div>
 </section>
 </section>
-<section id="step-5-check-model-assumptions" class="level3" data-number="4.1.3">
+<section id="step-5-check-model-assumptions" class="level3 page-columns page-full" data-number="4.1.3">
 <h3 data-number="4.1.3" class="anchored" data-anchor-id="step-5-check-model-assumptions"><span class="header-section-number">4.1.3</span> Step 5: Check Model Assumptions</h3>
 <p>Linear mixed models rely on independence of the observations, normality and homoscedasticity of residuals and linearity between the dependent and independent variables. Violating these assumptions can lead to biased estimates, incorrect inference, and model convergence issues. Always check model assumptions, and if they are unmet, consider a different model.</p>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -869,23 +822,37 @@ Note
 <h4 data-number="4.1.3.1" class="anchored" data-anchor-id="original-method"><span class="header-section-number">4.1.3.1</span> Original Method</h4>
 <p>We can use base <code>plot()</code> function in R for ‘lme4’ (and ‘nlme’) modeling objects to check the homoscedasticity (residuals vs.&nbsp;fitted values plot) of residuals.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(model_lmer, <span class="fu">resid</span>(., <span class="at">scaled=</span><span class="cn">TRUE</span>) <span class="sc">~</span> <span class="fu">fitted</span>(.), </span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted values"</span>, <span class="at">ylab =</span> <span class="st">"studentized residuals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(model_lmer, <span class="fu">resid</span>(., <span class="at">scaled=</span><span class="cn">TRUE</span>) <span class="sc">~</span> <span class="fu">fitted</span>(.), </span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted values"</span>, <span class="at">ylab =</span> <span class="st">"studentized residuals"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>In this output, we expect to see a plot with random and uniform distribution of points. If we notice any specific pattern in the distribution of points, we need to look into the model structure and response variable distribution closely.</p>
 <p>To check the normality of the residuals, we need to extract the residuals first using the <code>resid()</code> function and then generating a qq-plot:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(<span class="fu">resid</span>(model_lmer), <span class="at">main =</span> <span class="cn">NULL</span>); <span class="fu">qqline</span>(<span class="fu">resid</span>(model_lmer))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(<span class="fu">resid</span>(model_lmer), <span class="at">main =</span> <span class="cn">NULL</span>); <span class="fu">qqline</span>(<span class="fu">resid</span>(model_lmer))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Interpreting qq-plots: if residuals fall closely along the 45-degree qq-line, it suggests normality of the residuals. It is common to see mild deviations at the ends of the distribution, and since these models are robust to modest deviations from normality, that may not be a concern. However, if there is strong deviation of residual points from the qq-line, consider a different model that fits the data better. How to do this is beyond the scope of this guide, sorry!</p>
 </section>
-<section id="new-iid-checks" class="level4" data-number="4.1.3.2">
+<section id="new-iid-checks" class="level4 page-columns page-full" data-number="4.1.3.2">
 <h4 data-number="4.1.3.2" class="anchored" data-anchor-id="new-iid-checks"><span class="header-section-number">4.1.3.2</span> New Method</h4>
 <p>Nowadays, we can take advantage of the <a href="https://easystats.github.io/performance/" class="external" target="_blank">performance</a> package, which provides a comprehensive suite of diagnostic plots.</p>
 <p>The diagnostic plots we created above can be created using one function <code>check_model()</code> from the ‘performance’ package.</p>
 
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">check_model</span>(model_lmer, <span class="at">check =</span> <span class="fu">c</span>(<span class="st">'normality'</span>, <span class="st">'linearity'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="no-row-height column-margin column-container"><div class="">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Read the documentation for <code>check_model()</code> to find what other checks this function can do. If you would like to check all assumptions at once you can use the argument <code>check = "all"</code>.</p>
+</div>
+</div>
+</div></div><div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">check_model</span>(model_lmer, <span class="at">check =</span> <span class="fu">c</span>(<span class="st">'normality'</span>, <span class="st">'linearity'</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 </section>
@@ -907,23 +874,6 @@ Note
 </div>
 
 
-</section>
-</div>
-</div><div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;Please refer to <a href="../chapters/background.html"><strong>Chapter 3</strong></a></p></div><div class="callout-margin-content">
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Read the documentation for <code>check_model()</code> to find what other checks this function can do. If you would like to check all assumptions at once you can use the argument <code>check = "all"</code>.</p>
-</div>
-</div>
-</div></div>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
 <div id="ref-bello2016" class="csl-entry" role="listitem">
 Bello, Nora M., Matthew Kramer, Robert J Tempelman, et al. 2016. <span>“Short Communication: On Recognizing the Proper Experimental Unit in Animal Studies in the Dairy Sciences.”</span> <em>Journal of Dairy Science</em> 99 (11): 8871–79. <a href="https://doi.org/10.3168/jds.2016-11516">https://doi.org/10.3168/jds.2016-11516</a>.
@@ -938,7 +888,6 @@ Stroup, Walter W. 2012. <em>General Linear Mixed Models: Modern Concepts, Method
 Stroup, Walter W., Marina Ptukhina, and Julie Garai. 2024. <em>General Linear Mixed Models: Modern Concepts, Methods and Applications</em>. 2nd ed. Chapman; Hall/CRC Press. https://doi.org/<a href="https://doi.org/10.1201/9780429092060">https://doi.org/10.1201/9780429092060</a>.
 </div>
 </div>
-</section>
 </section>
 </section>
 
