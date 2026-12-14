@@ -503,19 +503,57 @@ Note
 <section id="example" class="level4 page-columns page-full" data-number="4.1.0.1">
 <h4 data-number="4.1.0.1" class="anchored" data-anchor-id="example"><span class="header-section-number">4.1.0.1</span> Example</h4>
 <p>For the example experiment described above, the data generating process includes:</p>
-<p><strong>Treatments</strong></p>
+<section id="treatments" class="level5" data-number="4.1.0.1.1">
+<h5 data-number="4.1.0.1.1" class="anchored" data-anchor-id="treatments"><span class="header-section-number">4.1.0.1.1</span> Treatments</h5>
 <ul>
-<li>termination date (2 levels)<br>
-</li>
-<li>cover cropping (3 levels)</li>
+<li><p>termination date (2 levels)</p></li>
+<li><p>cover cropping (3 levels)</p></li>
 </ul>
-<p><strong>Clustering Variables</strong></p>
+</section>
+<section id="clustering-variables" class="level5" data-number="4.1.0.1.2">
+<h5 data-number="4.1.0.1.2" class="anchored" data-anchor-id="clustering-variables"><span class="header-section-number">4.1.0.1.2</span> Clustering Variables</h5>
 <ul>
-<li>location (4 levels), the randomization unit for termination date<br>
-</li>
-<li>sub-block (3 levels at each location, 12 total), randomization unit for cover cropping</li>
+<li><p>location (4 levels), the randomization unit for termination date</p></li>
+<li><p>sub-block (block within location, 3 levels at each location, 12 total), randomization unit for cover cropping</p></li>
 </ul>
+</section>
+<section id="other-design-variables" class="level5" data-number="4.1.0.1.3">
+<h5 data-number="4.1.0.1.3" class="anchored" data-anchor-id="other-design-variables"><span class="header-section-number">4.1.0.1.3</span> Other Design Variables</h5>
+<ul>
+<li><p>row position: nested withing location, confounded with the cover crop-by-block effect</p></li>
+<li><p>column position: nested with location, confounded with the termination-by-location effect (8 levels in total)</p></li>
+</ul>
+</section>
+<section id="observational-and-experimental-units" class="level5 page-columns page-full" data-number="4.1.0.1.4">
+<h5 data-number="4.1.0.1.4" class="anchored" data-anchor-id="observational-and-experimental-units"><span class="header-section-number">4.1.0.1.4</span> Observational and Experimental Units</h5>
 <p>In this example, the observational unit is a field plot. The experimental unit varies based on what is being assessed in the model. Here are graphs showing this:</p>
+<div class="cell" data-fig-caption="Experimental Units for Termination Date">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="model-flow_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-fig-caption="Experimental Units for Cover Crop Treatment">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="model-flow_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-fig-caption="Experimental Units for Termination Date x Cover Crop">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="model-flow_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 <p><strong>ANOVA Shell for the Data-Generating Process</strong></p>
 <p><strong>Key Points</strong></p>
 <ul>
@@ -658,7 +696,8 @@ df
 <p><strong>Column within a location:</strong> <span class="math inline">\((s\alpha)_{ij} \sim  \mathcal{N}(0, \sigma^2_{s\alpha})\)</span><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
 <div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;Note that this confounded with termination date within a location.</p></div></div><p><strong>Block within a location:</strong> <span class="math inline">\(b_{k(i)} \sim  \mathcal{N}(0, \sigma^2_b)\)</span></p>
 <p><strong>Row within block within location:</strong> <span class="math inline">\((b\beta)_{ikl} \sim  \mathcal{N}(0, \sigma^2_{s\beta})\)</span><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
-<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;Note that this confounded with cover crop within block within location.</p></div></div><p><strong>Plot:</strong> $ (0, ^2_e) $</p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;Note that this confounded with cover crop within block within location.</p></div></div><p><strong>Plot:</strong> <span class="math inline">\(\epsilon \sim  \mathcal{N}(0, \sigma^2_e)\)</span></p>
+</section>
 </section>
 <section id="step-3-conduct-data-integrity-checks" class="level3 page-columns page-full" data-number="4.1.1">
 <h3 data-number="4.1.1" class="anchored" data-anchor-id="step-3-conduct-data-integrity-checks"><span class="header-section-number">4.1.1</span> Step 3: Conduct data integrity checks</h3>
