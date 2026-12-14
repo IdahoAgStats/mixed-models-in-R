@@ -33,7 +33,7 @@ For the following steps, imagine we are running a field trial across 4 different
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-caption: "Field Plot Layout of Example Scenario"
+#| fig-cap: "Field Plot Layout of Example Scenario"
 
 set.seed(304)
 library(ggplot2)
@@ -161,7 +161,7 @@ In this example, the observational unit is a field plot. The experimental unit v
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-caption: "Experimental Units for Termination Date"
+# fig-cap: "Experimental Units for Termination Date"
  
 ggplot(dataf, aes(x = row, y = range, fill = termination, color = termination)) +
   geom_tile(color = "transparent") +
@@ -173,7 +173,7 @@ ggplot(dataf, aes(x = row, y = range, fill = termination, color = termination)) 
     labels = c("", "1", "", "", "2", "", "", "3", "")) + 
   ggokabeito::scale_color_okabe_ito(alpha = 0.7, order = 2:3, aesthetics = c("fill", "color")) + 
   theme_classic(base_size = 14) +
-  #ggtitle("Experimental Units for Termination Date") + 
+  ggtitle("Experimental Units for Termination Date") + 
   theme(axis.title.x = element_blank(),
         legend.position = "bottom",
         axis.text.x = element_blank(),
@@ -185,7 +185,7 @@ ggplot(dataf, aes(x = row, y = range, fill = termination, color = termination)) 
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-caption: "Experimental Units for Cover Crop Treatment"
+# fig-cap: "Experimental Units for Cover Crop Treatment"
 
 ggplot(dataf, aes(x = row, y = range, fill = cover_crop)) +
   geom_vline(xintercept = 1.5, linewidth = 0.5, color = "white") + 
@@ -205,7 +205,7 @@ ggplot(dataf, aes(x = row, y = range, fill = cover_crop)) +
     labels = c("", "1", "", "", "2", "", "", "3", "")) + 
   scale_fill_manual(values = c("burlywood1", "maroon", "dodgerblue2")) + 
   theme_classic(base_size = 14) +
-  #ggtitle("Experimental Units for Cover Cropping") + 
+  ggtitle("Experimental Units for Cover Cropping") + 
   theme(axis.title.x = element_blank(),
         legend.position = "bottom",
         axis.text.x = element_blank(),
@@ -217,7 +217,7 @@ ggplot(dataf, aes(x = row, y = range, fill = cover_crop)) +
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-caption: "Experimental Units for Termination Date x Cover Crop"
+# fig-cap: "Experimental Units for Termination Date x Cover Crop"
 
 dataf |> dplyr::mutate(interaction = paste(termination, cover_crop, sep = " ")) |> 
   
@@ -229,7 +229,7 @@ ggplot(aes(x = row, y = range, fill = interaction, color = interaction)) +
     labels = c("", "1", "", "", "2", "", "", "3", "")) + 
   ggokabeito::scale_color_okabe_ito(alpha = 0.7, order = 1:6, aesthetics = c("fill", "color")) + 
   theme_classic(base_size = 14) +
-  #labs(title = "Experimental Units for Termination Date x Cover Crop", subtitle = "Same as Observational Units") +
+  labs(title = "Experimental Units for Termination Date x Cover Crop", subtitle = "Same as Observational Units") +
   labs(fill = NULL) +
   theme(axis.title.x = element_blank(),
         legend.position = "bottom",
