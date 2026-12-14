@@ -457,9 +457,9 @@ model_lmer <- lmer(yvar ~ termination * cover_crop +
                   data = dataset)
 ```
 
-The parentheses are used to indicate a random effect, and this particular notation `(1|block)` indicates that a 'random intercept' model is being fit ^[Please refer to [**Chapter 3**](background.qmd)], while the `/` notations indicates nesting, e.g. `block/cover_crop` indicates that cover crop is nested in block. 
+The parentheses are used to indicate a random effect, and this particular notation `(1|block)` indicates that a 'random intercept' model is being fit ^[Please refer to [**Chapter 3**](background.qmd) for more information on this notation.], while the `/` notations indicates nesting, e.g. `block/cover_crop` indicates that cover crop is nested in block. 
 
-Because this model has crossed random effects, 'nlme' is not an ideal package for fitting this. 
+Because this model has crossed random effects, 'nlme' is not an ideal package for fitting this, hence why only a example using `lme4::lmer()` is shown.  
 
 ::: callout-tip
 ## `na.action = na.exclude`
@@ -528,5 +528,8 @@ After verifying the assumptions of model, we can move to the inference of model.
 
 ::: callout-warning
 ## Model assumptions & statistical inference
-Please remember that conclusions should not be drawn from models that do not meet linear mixed model assumptions. 
+It is important to remember that conclusions should not be drawn from models that do not meet linear mixed model assumptions. This is because violation of those assumption can invalidate many aspects of the model such as the results from ANOVA-based hypothesis and estimated marginal means. Linear modeling assumptions are not silly rules applied to make your life more complicated; they are guidelines that establish the conditions upon which correct inference can be made from a statistical model.  
 :::
+
+
+
