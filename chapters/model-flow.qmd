@@ -150,11 +150,13 @@ In this example, the observational unit is a field plot. The experimental unit v
 
 
 ```{r}
-# for troubleshooting
 #| eval: false
+#| echo: false
 #| message: false
 #| warning: false
 #| include: false
+
+# for troubleshooting
 
 library(lme4); library(lmerTest)
 
@@ -195,11 +197,10 @@ library(knitr); library(kableExtra)
 # edit this one
 table1 <- data.frame(
   col1 = c("Location", "", "Column(Location)\u00B2", "Block(Location)", "", "(Row(Block(Location))\u00B3", "", 
-           "Plot(Row(Block(Location)))u2074", "Total"),
-           # "TD Unit(location)\u00B2", "CC Unit(block)\u00B3", "CC Unit(block)|TD\u2074"
-  col2 = c("4-1=3", "", "(2-1)*4=4", "(3-1)*4=8", "", "(3-1)*3*4=24", "", "((2-1)*3*3*4)-4=32", "(2*3*3*4) - 1 = 71"),
+           "Plot(Row(Block(Location)))\u2074", "Total"),
+  col2 = c("4-1", "", "(2-1)*4", "(3-1)*4", "", "(3-1)*3*4", "", "((2-1)*3*3*4)-4", "(2*3*3*4)-1"),
   col3 = c("", "Termination Date", "", "",  "Cover Crop", "", "TD x CC\u00B9", "", ""),
-  col4 = c("", "2-1=1", "", "", "3-1=2", "", "(2-1)(3-1)=2", "", ""),
+  col4 = c("", "2-1", "", "", "3-1", "", "(2-1)(3-1)", "", ""),
   col5 = c("Location", "Termination Date", "Location x TD", "Block(Location)",
            "Cover Crop", "Block(Location) x CC", "TD x CC", "Block(Location) x CC x TD", ""),
   col6 = c(3, 1, 3, 8, 2, 22, 2, 30, "71")
@@ -237,7 +238,6 @@ kable(table1, col.names = NULL,  align = rep(c("l", "l"), 3), format = "html") |
 *$^3$Cover Crop-within-block effects after accounting for cover crop effects.*    
 *$^4$Unit-within-block effects after accounting for all treatment effects.*      
 
-:::
 
 Creating an ANOVA shell is challenging, and providing a full tutorial on how to do this is beyond the scope of these tutorial. However, there are some useful examples of this process provided in Bello and Renter [-@bello2016] and Bello et al [-@bello2018].
 
@@ -250,13 +250,19 @@ The random variables are distributed as thus:
 
 **Location:** $ s_i \sim  \mathcal{N}(0, \sigma^2_s) $
 
-**Column within a location:** $ (s\alpha)_{ij} \sim  \mathcal{N}(0, \sigma^2_{s\alpha}) $
-*Note that this confounded with termination date within a location.*
+**Column within a location:**  $(s\alpha)_{ij} \sim  \mathcal{N}(0, \sigma^2_{s\alpha})$
+
+::: {.column-margin}
+Note that this confounded with termination date within a location.
+:::
 
 **Block within a location:** $ b_{k(i)} \sim  \mathcal{N}(0, \sigma^2_b) $
 
-**Row within block within location:**  $ (b\beta)_{ikl} \sim  \mathcal{N}(0, \sigma^2_{s\beta}) $
-*Note that this confounded with cover crop within block within location:.*
+**Row within block within location:**  $(b\beta)_{ikl} \sim  \mathcal{N}(0, \sigma^2_{s\beta})$
+
+::: {.column-margin}
+Note that this confounded with cover crop within block within location:.
+:::
 
 **Plot:** $ \epsilon \sim  \mathcal{N}(0, \sigma^2_e) $
 
@@ -311,13 +317,10 @@ table(dataset$location, dataset$termindation_date)
 
 The output from this code will give us the number of observations in each replication for a given treatment. It's helpful to check: (1) all the expected levels of categorical data are present and no additional levels are present (e.g., "high", "High" or "High "); (2) the number of observations per treatment combination are as expected; and (3) what the balance of treatments is. Are they perfectly balanced? Slightly unbalanced? Very unbalanced? Is one treatment combination missing altogether? Depending on the context, these are resolvable issues. The main goal is to verify what the data looks like after import compared to your personal understanding of the data.
 
-::::: column-margin
+
 ::: callout-note
 When using linear mixed models, it is also important that we identify the distributions of the dependent and random variables, and identify a suitable link function for the dependent variable and its distribution. For this tutorial, all dependent variables and random effects are assumed to be normally distributed and hence use the identity link function, that is, specifying no transformation. As noted earlier, the scope of this tutorial is only for Gaussian-distributed variables. 
 :::
-:::::
-
-::: callout-note
 
 #### Check the extent of missing data
 
