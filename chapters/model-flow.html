@@ -654,25 +654,19 @@ df
 </ol>
 <p><span class="math display">\[ y_{ijkl} = \mu +s_i + \alpha_j + (s\alpha)_{ij} + b_{k(i)} + \beta_l + (b\beta)_{ikl} + (\alpha\beta)_{jl} + \epsilon_{ijkl}\]</span> Where <span class="math inline">\(s_i\)</span> is the effect of location, <span class="math inline">\(\alpha_j\)</span> is the effect of termination date, <span class="math inline">\(b_{k(i)}\)</span> is block nested within location, <span class="math inline">\(\beta_l\)</span> is cover crop9p, <span class="math inline">\(\epsilon_{ijkl}\)</span> is the overall model residual and all other terms reflect interactions between variables.</p>
 <p>The random variables are distributed as thus:</p>
-<p><strong>Location:</strong> $ s_i (0, ^2_s) $</p>
-<p><strong>Column within a location:</strong> <span class="math inline">\((s\alpha)_{ij} \sim  \mathcal{N}(0, \sigma^2_{s\alpha})\)</span></p>
-
-<div class="no-row-height column-margin column-container"><div class="">
-<p>Note that this confounded with termination date within a location.</p>
-</div></div><p><strong>Block within a location:</strong> $ b_{k(i)} (0, ^2_b) $</p>
-<p><strong>Row within block within location:</strong> <span class="math inline">\((b\beta)_{ikl} \sim  \mathcal{N}(0, \sigma^2_{s\beta})\)</span></p>
-
-<div class="no-row-height column-margin column-container"><div class="">
-<p>Note that this confounded with cover crop within block within location:.</p>
-</div></div><p><strong>Plot:</strong> $ (0, ^2_e) $</p>
+<p><strong>Location:</strong> <span class="math inline">\(s_i \sim  \mathcal{N}(0, \sigma^2_s)\)</span></p>
+<p><strong>Column within a location:</strong> <span class="math inline">\((s\alpha)_{ij} \sim  \mathcal{N}(0, \sigma^2_{s\alpha})\)</span><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;Note that this confounded with termination date within a location.</p></div></div><p><strong>Block within a location:</strong> <span class="math inline">\(b_{k(i)} \sim  \mathcal{N}(0, \sigma^2_b)\)</span></p>
+<p><strong>Row within block within location:</strong> <span class="math inline">\((b\beta)_{ikl} \sim  \mathcal{N}(0, \sigma^2_{s\beta})\)</span><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;Note that this confounded with cover crop within block within location.</p></div></div><p><strong>Plot:</strong> $ (0, ^2_e) $</p>
 </section>
 <section id="step-3-conduct-data-integrity-checks" class="level3 page-columns page-full" data-number="4.1.1">
 <h3 data-number="4.1.1" class="anchored" data-anchor-id="step-3-conduct-data-integrity-checks"><span class="header-section-number">4.1.1</span> Step 3: Conduct data integrity checks</h3>
 <p>Let’s make sure the data are what we expect. Here are the steps to verify our data:</p>
 <section id="check-the-structure-of-the-data" class="level4 page-columns page-full" data-number="4.1.1.1">
 <h4 data-number="4.1.1.1" class="anchored" data-anchor-id="check-the-structure-of-the-data"><span class="header-section-number">4.1.1.1</span> Check the structure of the data</h4>
-<p>In this step, we need to make sure that the class of variables in the data is as expected. For example, replication (or block) and year are often in the numeric format after import into R. But, for analysis the replication unit, year, and other variables that are not truly numerical<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> need to be encoded in the ‘character’ or ‘factor’ format. The dependent variable must also be in the correct format for its intended data type (numeric for all examples in this tutorial). For this tutorial, the dependent variable is expected to be numeric in all cases<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Categorical outcomes are plausible for many studies, but that is not discussed in this guide.</p>
-<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;No one views the year 2026 as 2,026.</p></div><div id="fn2"><p><sup>2</sup>&nbsp;Since this tutorial is exclusively focused on general linear models and is not addressing generalized scenarios at all.</p></div></div><div class="callout callout-style-default callout-warning callout-titled">
+<p>In this step, we need to make sure that the class of variables in the data is as expected. For example, replication (or block) and year are often in the numeric format after import into R. But, for analysis the replication unit, year, and other variables that are not truly numerical<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> need to be encoded in the ‘character’ or ‘factor’ format. The dependent variable must also be in the correct format for its intended data type (numeric for all examples in this tutorial). For this tutorial, the dependent variable is expected to be numeric in all cases<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>. Categorical outcomes are plausible for many studies, but that is not discussed in this guide.</p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;No one views the year 2026 as 2,026.</p></div><div id="fn4"><p><sup>4</sup>&nbsp;Since this tutorial is exclusively focused on general linear models and is not addressing generalized scenarios at all.</p></div></div><div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -782,8 +776,8 @@ Note
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                  (<span class="dv">1</span><span class="sc">|</span>block<span class="sc">/</span>cover_crop), </span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">data =</span> dataset)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The parentheses are used to indicate a random effect, and this particular notation <code>(1|block)</code> indicates that a ‘random intercept’ model is being fit <a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, while the <code>/</code> notations indicates nesting, e.g.&nbsp;<code>block/cover_crop</code> indicates that cover crop is nested in block.</p>
-<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;Please refer to <a href="../chapters/background.html"><strong>Chapter 3</strong></a></p></div></div><p>Because this model has crossed random effects, ‘nlme’ is not an ideal package for fitting this.</p>
+<p>The parentheses are used to indicate a random effect, and this particular notation <code>(1|block)</code> indicates that a ‘random intercept’ model is being fit <a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>, while the <code>/</code> notations indicates nesting, e.g.&nbsp;<code>block/cover_crop</code> indicates that cover crop is nested in block.</p>
+<div class="no-row-height column-margin column-container"><div id="fn5"><p><sup>5</sup>&nbsp;Please refer to <a href="../chapters/background.html"><strong>Chapter 3</strong></a></p></div></div><p>Because this model has crossed random effects, ‘nlme’ is not an ideal package for fitting this.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
