@@ -289,15 +289,15 @@ library(knitr); library(kableExtra)
 table1 <- data.frame(
   col1 = c("Location", "", "Column(Location)\u00B2", "Block(Location)", "", "(Row(Block(Location))\u00B3", "", 
            "Plot(Row(Block(Location)))\u2074", "Total"),
-  col2 = c("4-1", "", "(2-1)*4", "(3-1)*4", "", "(3-1)*3*4", "", "((2-1)*3*3*4)-4", "(2*3*3*4)-1"),
+  col2 = c("4-1=3", "", "(2-1)*4=4", "(3-1)*4", "", "(3-1)*3*4=24", "", "((2-1)*3*3*4)-4=32", "(2*3*3*4)-1=71"),
   col3 = c("", "Termination Date", "", "",  "Cover Crop", "", "TD x CC\u00B9", "", ""),
-  col4 = c("", "2-1", "", "", "3-1", "", "(2-1)(3-1)", "", ""),
+  col4 = c("", "2-1=1", "", "", "3-1=2", "", "1*2=2", "", ""),
   col5 = c("Location", "Termination Date", "Location x TD", "Block(Location)",
            "Cover Crop", "Block(Location) x CC", "TD x CC", "Block(Location) x CC x TD", ""),
-  col6 = c(3, 1, 3, 8, 2, 22, 2, 30, "71")
+  col6 = c(3, 1, "4-1=3", 8, 2, "24-2=22", 2, "32-2=30", 71)
 )
 
-# don't edit this, it's the working example
+# don't edit this, it's the working example ----
 table0 <- data.frame(
   col1 = c("Block", "", "Unit(block)", "Total"),
   col2 = c(4, "", 25, 29),
@@ -308,14 +308,11 @@ table0 <- data.frame(
 )
 ```
 
-
-   
-
 ```{r}
 #| echo: false
 #| eval: true
 
-kable(table1, col.names = NULL,  align = rep(c("l", "l"), 3), format = "html") |> 
+kable(table1, col.names = NULL,  align = rep(c("l", "r"), 3), format = "html") |> 
   add_header_above(rep(c("Source", "df"), 3), align = "l") |> 
   add_header_above(c("Design Structure" = 2, "Treatment Structure" = 2, "Combined" = 2)) |> 
   row_spec(9, bold = TRUE) |> 
