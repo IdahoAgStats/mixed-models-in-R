@@ -433,7 +433,7 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"lme4/lme4"</span>, <span class="at">dependencies =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout-information">
-<p>The package <a href="https://CRAN.R-project.org/package=glmmTMB" class="external" target="_blank">glmmTMB</a> (generalized linear mixed model using the template model builder) will also implement <a href="https://cran.r-project.org/web/packages/glmmTMB/vignettes/covstruct.html" class="external" target="_blank">many covariance structures</a> and despite its name, can work fine with general linear models (Gaussian) and does not require a mixed component. The implemented structures include compound symmetry, AR1, toeplitz, unstructured and several spatial covariance structures <span class="citation" data-cites="glmmtmb1">(<a href="../references.html#ref-glmmtmb1" role="doc-biblioref">McGillycuddy et al. 2025</a>)</span>. Truly, this package is incredible.</p>
+<p>The package <a href="https://CRAN.R-project.org/package=glmmTMB" class="external" target="_blank">glmmTMB</a> (generalized linear mixed model using the template model builder) will also implement <a href="https://cran.r-project.org/web/packages/glmmTMB/vignettes/covstruct.html" class="external" target="_blank">many covariance structures</a> and despite its name, can fit Gaussian models. The implemented structures include compound symmetry, AR1, toeplitz, unstructured and several spatial covariance structures <span class="citation" data-cites="glmmtmb1">(<a href="../references.html#ref-glmmtmb1" role="doc-biblioref">McGillycuddy et al. 2025</a>)</span>. Truly, this package is incredible.</p>
 </div>
 <p>In this chapter, we will analyze data from different experiment designs with repeated measures including randomized complete block design, split-plot, and split-split plot designs.</p>
 <p>There are several types of covariance structures:</p>
@@ -589,9 +589,9 @@ window.Quarto = {
 <li>Inspect the dependent variable</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> sorghum, <span class="fu">aes</span>(<span class="at">y =</span> y, <span class="at">x =</span> factweek, <span class="at">fill =</span> variety)) <span class="sc">+</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span>  </span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> sorghum, <span class="fu">aes</span>(<span class="at">y =</span> y, <span class="at">x =</span> factweek, <span class="at">color =</span> variety, <span class="at">group =</span> plot)) <span class="sc">+</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span> </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -600,11 +600,19 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>It looks like variety ‘1’ has the lowest values and shows a drastic reduction in yield over weeks compared to other varieties.</p>
+<p>The lines indicate individual field plot yields over time. Most observation decreased monotonically over the study period.</p>
 <p>One last step before we fit model is to look at the distribution of response variable.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(sorghum<span class="sc">$</span>y, <span class="at">main =</span> <span class="cn">NA</span>, <span class="at">xlab =</span> <span class="st">"leaf area index"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<!-- CHECK
+::: callout-warninghttps://cran.r-project.org/web/packages/glmmTMB/vignettes/covstruct.html
+## Leaf area index and generalized models
+
+Leaf area index is a ratio indicating total leaf canopy. It is ordinarily constrained between 0 and 1, perhaps indicating that this variable may not be fully suitable for a model that assumes a Gaussian distribution. However, these values range from 2 to 6 (thereabouts) as a result of an inverse transformation (the default inverse link function for the $beta$ distribution). Since these data were reported and analyzed previously as a transformed variable [@milk2009], we will continue as thus for this example. 
+
+:::
+-->
 <div class="cell page-columns page-full">
 
 <div class="no-row-height column-margin column-container"><div class="cell-output-display">
@@ -631,7 +639,8 @@ Figure&nbsp;12.1: Histogram of the dependent variable
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sorg_1a <span class="ot">&lt;-</span> <span class="fu">lme</span>(y <span class="sc">~</span> variety <span class="sc">+</span> factweek <span class="sc">+</span> variety<span class="sc">:</span>factweek,</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">random =</span> <span class="sc">~</span><span class="dv">1</span><span class="sc">|</span>block<span class="sc">/</span>plot,</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> sorghum,</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">na.action =</span> na.exclude)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">method =</span> <span class="st">"REML"</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">na.action =</span> na.exclude)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
@@ -698,10 +707,9 @@ sorg_1b     2 24 -2.347391 54.82125 25.17370 1 vs 2 23.18487  &lt;.0001
 sorg_1c     3 24 20.837478 78.00612 13.58126                        </code></pre>
 </div>
 </div>
-<p>Let’s compare the models performance to select a model that fits better.</p>
+<p>These results indicate that the “sorg 1b” model, the <code>nlme::lme()</code> object with an AR1 structure, fits better than the the other two model specifications.</p>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<p>These results are a bit weird.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(sorg_2a, sorg_2b, sorg_2c)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
@@ -721,6 +729,7 @@ sorg_2c   25 -81.379 -16.250 65.689  -131.379 15.273  2  0.0004825 ***
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
+<p>Likewise, “sorg_2b”, the <code>lme4::lmer()</code> model with an AR1 structure fits the best of the these 3 options and the These results indicate that the “sorg 1b” model, the <code>nlme::lme()</code> object with an AR1 structure, fits better than the the other two model specifications. The result from <code>glmmTMB::glmmTMB()</code> show a similar pattern below.</p>
 </div>
 <div id="tabset-4-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-3-tab">
 <div class="cell">
@@ -745,6 +754,21 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
 <p>For model selection, lower AIC and BIC value indicate higher parsimony, that is, the most efficient use of information. In these examples, we will move forward with the linear model containing an AR1 covariance structure.</p>
+<!-- CHECK
+::: {.callout-note collapse="true"}
+## Software and model fitting
+
+You may have noticed that these results all have different results for their log likelihoods (and by extension, the AIC and BIC, since both are calculated from the log likelihood). That is the result of the estimation procedures of the underlying software. 
+
+|----------|------------|---------------|
+| software  | integration method  |   variance parameterization |
+| nlme   |  NA     |       |
+| lme4   |  Laplace, AGHQ[^note1]     |       |
+| glmmTMB | Laplace   |     | 
+
+[^note1]: AGHQ = adaptive Gauss-Hermite quadrature
+:::
+-->
 <p>Let’s look at the model estimates for random and fixed effects.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">nlme</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">lme4</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-3" role="tab" aria-controls="tabset-5-3" aria-selected="false" href="">glmmTMB</a></li></ul>
@@ -1920,7 +1944,7 @@ Confidence level used: 0.95 </code></pre>
 McGillycuddy, Maeve, David I. Warton, Gordana Popovic, and Benjamin M. Bolker. 2025. <span>“Parsimoniously Fitting Large Multivariate Random Effects in <span class="nocase">glmmTMB</span>.”</span> <em>Journal of Statistical Software</em> 112 (1): 1–19. <a href="https://doi.org/10.18637/jss.v112.i01">https://doi.org/10.18637/jss.v112.i01</a>.
 </div>
 <div id="ref-milk2009" class="csl-entry" role="listitem">
-Milliken, George A., and Dallas E. Johnson. 2009. <em>Analysis of Messy Data Volume 1: Designed Experiments</em>. 2nd Edition. Chapman; Hall/CRC. https://doi.org/<a href="https://doi.org/10.1201/EBK1584883340">https://doi.org/10.1201/EBK1584883340</a>.
+Milliken, George A., and Dallas E. Johnson. 2009. <em>Analysis of Messy Data Volume 1: Designed Experiments</em>. 2nd Edition. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/EBK1584883340">https://doi.org/10.1201/EBK1584883340</a>.
 </div>
 </div>
 </section>
