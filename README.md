@@ -13,13 +13,6 @@
 - analytical flow chart
 - resources
 - factorial
-
-### Sections in Progress (for review)
-
-- repeated measures
-
-### Sections to Review
-
 - RCBD
 - split plot
 - split-split plot
@@ -27,5 +20,13 @@
 - IBD
 - strip plot
 - variance and variance components
+
+### Sections in Progress 
+
+- repeated measures
+
+### Sections to Review
+
+
 
 
