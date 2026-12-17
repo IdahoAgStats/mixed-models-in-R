@@ -27,7 +27,7 @@ remotes::install_github("lme4/lme4", dependencies = TRUE)
 
 ::: callout-information
 
-The package [glmmTMB](https://CRAN.R-project.org/package=glmmTMB){.external target="_blank"} (generalized linear mixed model using the template model builder) will also implement [many covariance structures](https://cran.r-project.org/web/packages/glmmTMB/vignettes/covstruct.html){.external target="_blank"} and despite its name, can work fine with general linear models (Gaussian) and does not require a mixed component. The implemented structures include compound symmetry, AR1, toeplitz, unstructured and several spatial covariance structures [@glmmtmb1]. Truly, this package is incredible. 
+The package [glmmTMB](https://CRAN.R-project.org/package=glmmTMB){.external target="_blank"} (generalized linear mixed model using the template model builder) will also implement [many covariance structures](https://cran.r-project.org/web/packages/glmmTMB/vignettes/covstruct.html){.external target="_blank"} and despite its name, can fit Gaussian models. The implemented structures include compound symmetry, AR1, toeplitz, unstructured and several spatial covariance structures [@glmmtmb1]. Truly, this package is incredible. 
 
 :::
 
@@ -142,18 +142,27 @@ No missing values
 - Inspect the dependent variable
 
 ```{r}
-ggplot(data = sorghum, aes(y = y, x = factweek, fill = variety)) +
-  geom_boxplot() +  
-    theme_bw()
+ggplot(data = sorghum, aes(y = y, x = factweek, color = variety, group = plot)) +
+  geom_line() + 
+  geom_point(alpha = 0.7) 
 ```
 
-It looks like variety '1' has the lowest values and shows a drastic reduction in yield over weeks compared to other varieties.
+The lines indicate individual field plot yields over time. Most observation decreased monotonically over the study period. 
 
 One last step before we fit model is to look at the distribution of response variable.
 
 ```{r, eval=FALSE}
 hist(sorghum$y, main = NA, xlab = "leaf area index")
 ```
+
+<!-- CHECK
+::: callout-warninghttps://cran.r-project.org/web/packages/glmmTMB/vignettes/covstruct.html
+## Leaf area index and generalized models
+
+Leaf area index is a ratio indicating total leaf canopy. It is ordinarily constrained between 0 and 1, perhaps indicating that this variable may not be fully suitable for a model that assumes a Gaussian distribution. However, these values range from 2 to 6 (thereabouts) as a result of an inverse transformation (the default inverse link function for the $beta$ distribution). Since these data were reported and analyzed previously as a transformed variable [@milk2009], we will continue as thus for this example. 
+
+:::
+-->
 
 ```{r, echo=FALSE}
 #| label: fig-rcbd_hist
@@ -174,6 +183,7 @@ Let's fit the model first using `lme()` from the 'nlme' package. A fully specifi
 sorg_1a <- lme(y ~ variety + factweek + variety:factweek,
                random = ~1|block/plot,
                data = sorghum,
+               method = "REML",
                na.action = na.exclude)
 ```
 
@@ -231,7 +241,6 @@ sorg_3c <- glmmTMB(y ~ variety + factweek + variety:factweek + cs(1 + factweek|p
                    data = sorghum, na.action = na.exclude)
 ```
 
-
 :::
 
 
@@ -244,7 +253,7 @@ Now let's compare how model fit differs among models with no correlation structu
 anova(sorg_1a, sorg_1b, sorg_1c)
 ```
 
-Let's compare the models performance to select a model that fits better.
+These results indicate that the "sorg 1b" model, the `nlme::lme()` object with an AR1 structure, fits better than the the other two model specifications. 
 
 ```{r}
 #| eval: false
@@ -254,11 +263,12 @@ compare_performance(sorg_1a, sorg_1b, sorg_1c)
 
 ### lme4
 
-These results are a bit weird. 
-
 ```{r}
 anova(sorg_2a, sorg_2b, sorg_2c)
 ```
+Likewise, "sorg_2b", the `lme4::lmer()` model with an AR1 structure fits the best of the these 3 options and the 
+These results indicate that the "sorg 1b" model, the `nlme::lme()` object with an AR1 structure, fits better than the the other two model specifications. The result from `glmmTMB::glmmTMB()` show a similar pattern below. 
+
 ### glmmTMB
 
 ```{r}
@@ -269,7 +279,27 @@ anova(sorg_3a, sorg_3b, sorg_3c)
 
 For model selection, lower AIC and BIC value indicate higher parsimony, that is, the most efficient use of information. In these examples, we will move forward with the linear model containing an AR1 covariance structure.
 
+
+<!-- CHECK
+::: {.callout-note collapse="true"}
+## Software and model fitting
+
+You may have noticed that these results all have different results for their log likelihoods (and by extension, the AIC and BIC, since both are calculated from the log likelihood). That is the result of the estimation procedures of the underlying software. 
+
+|----------|------------|---------------|
+| software  | integration method  |   variance parameterization |
+| nlme   |  NA     |       |
+| lme4   |  Laplace, AGHQ[^note1]     |       |
+| glmmTMB | Laplace   |     | 
+
+[^note1]: AGHQ = adaptive Gauss-Hermite quadrature
+:::
+-->
+
+
+ 
 Let's look at the model estimates for random and fixed effects.
+
 
 ::: panel-tabset
 
